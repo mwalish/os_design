@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerOS | Smart Career Growth System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366F1',
+                        secondary: '#8B5CF6',
+                        success: '#10B981',
+                        warning: '#F59E0B',
+                        danger: '#EF4444',
+                        dark: '#1E293B',
+                        darker: '#0F172A',
+                        card: '#273046',
+                    },
+                    fontFamily: { inter: ['Inter', 'system-ui', 'sans-serif'] },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'slide-in': 'slideIn 0.3s ease-out forwards',
+                        'fade-in': 'fadeIn 0.4s ease-out forwards',
+                    },
+                    keyframes: {
+                        slideIn: { '0%': { opacity: 0, transform: 'translateY(10px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+                        fadeIn: { '0%': { opacity: 0 }, '100%': { opacity: 1 } }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .card-bg { background: #273046; border-radius: 16px; }
+            .btn-primary { @apply bg-gradient-to-r from-primary to-secondary text-white font-medium py-2 px-4 rounded-lg transition-all duration-300 hover:scale-[1.03] hover:shadow-lg active:scale-[0.98]; }
+            .btn-outline { @apply border border-primary/50 text-primary font-medium py-2 px-4 rounded-lg transition-all duration-300 hover:bg-primary/10 active:scale-[0.98]; }
+            .nav-link { @apply flex items-center gap-3 px-4 py-3 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-all duration-300 cursor-pointer; }
+            .nav-link.active { @apply bg-primary/20 text-white border-l-4 border-primary; }
+            .stat-card { @apply card-bg p-5 transition-all duration-300 hover:shadow-lg; }
+            .progress-bar { @apply h-2 rounded-full bg-gray-700 overflow-hidden; }
+            .progress-fill { @apply h-full rounded-full bg-gradient-to-r from-primary to-secondary transition-all duration-700; }
+            .page { @apply hidden w-full animate-fade-in; }
+            .page.active { @apply block; }
+            .tag { @apply bg-white/10 px-3 py-1 rounded-full text-sm text-gray-300 hover:bg-white/20 transition-colors cursor-pointer; }
+            .match-badge { @apply text-xs px-2 py-0.5 rounded-full font-medium; }
+            .feature-desc { @apply text-xs text-gray-400 mt-1 leading-relaxed; }
+            .section-desc { @apply text-sm text-gray-400 mt-2 mb-4 max-w-2xl; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="font-inter bg-darker text-gray-100 min-h-screen">
+
+<div class="flex min-h-screen">
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside class="hidden md:flex flex-col w-64 bg-darker border-r border-white/10 p-5 fixed h-full">
+        <div class="flex items-center gap-2 mb-8">
+            <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                <i class="bi bi-compass text-xl"></i>
+            </div>
+            <span class="text-xl font-bold">Career<span class="text-primary">OS</span></span>
+        </div>
+
+        <nav class="flex-1 space-y-1">
+            <div class="nav-link" onclick="showPage('dashboard')">
+                <i class="bi bi-house-door text-lg"></i>
+                <div>
+                    <span>Dashboard</span>
+                    <p class="feature-desc">Your career summary at a glance</p>
+                </div>
+            </div>
+            <div class="nav-link" onclick="showPage('profile')">
+                <i class="bi bi-person text-lg"></i>
+                <div>
+                    <span>My Profile</span>
+                    <p class="feature-desc">Skills, experience & details</p>
+                </div>
+            </div>
+            <div class="nav-link" onclick="showPage('readiness')">
+                <i class="bi bi-graph-up-arrow text-lg"></i>
+                <div>
+                    <span>Career Readiness</span>
+                    <p class="feature-desc">How ready you are for your target role</p>
+                </div>
+            </div>
+            <div class="nav-link" onclick="showPage('jobs')">
+                <i class="bi bi-briefcase text-lg"></i>
+                <div>
+                    <span>Job Matches</span>
+                    <p class="feature-desc">Roles that fit your skills & goals</p>
+                </div>
+            </div>
+            <div class="nav-link" onclick="showPage('learning')">
+                <i class="bi bi-journal-bookmark text-lg"></i>
+                <div>
+                    <span>Learning</span>
+                    <p class="feature-desc">Courses to boost your score</p>
+                </div>
+            </div>
+            <div class="nav-link active" onclick="showPage('credits')">
+                <i class="bi bi-coin text-lg"></i>
+                <div>
+                    <span>Credits & Boost</span>
+                    <p class="feature-desc">Unlock jobs & stand out</p>
+                </div>
+            </div>
+        </nav>
+
+        <div class="mt-auto pt-5 border-t border-white/10">
+            <div class="nav-link text-gray-400 hover:text-danger hover:bg-danger/10 cursor-pointer" onclick="showPage('signin')">
+                <i class="bi bi-box-arrow-left text-lg"></i>
+                <div>
+                    <span>Sign Out</span>
+                    <p class="feature-desc">End your current session</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Mobile Header -->
+    <div class="md:hidden fixed top-0 left-0 right-0 bg-darker border-b border-white/10 p-4 flex items-center justify-between z-50">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                <i class="bi bi-compass"></i>
+            </div>
+            <span class="text-lg font-bold">CareerOS</span>
+        </div>
+        <button class="text-xl" onclick="toggleMobileMenu()"><i class="bi bi-list"></i></button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="fixed inset-0 bg-black/80 z-50 hidden md:hidden" onclick="toggleMobileMenu()">
+        <div class="w-64 bg-darker h-full p-5 overflow-y-auto" onclick="event.stopPropagation()">
+            <nav class="space-y-3 mt-16">
+                <div class="nav-link" onclick="showPage('dashboard'); toggleMobileMenu()">
+                    Dashboard
+                    <p class="feature-desc">Your career summary at a glance</p>
+                </div>
+                <div class="nav-link" onclick="showPage('profile'); toggleMobileMenu()">
+                    My Profile
+                    <p class="feature-desc">Skills, experience & details</p>
+                </div>
+                <div class="nav-link" onclick="showPage('readiness'); toggleMobileMenu()">
+                    Career Readiness
+                    <p class="feature-desc">How ready you are for your target role</p>
+                </div>
+                <div class="nav-link" onclick="showPage('jobs'); toggleMobileMenu()">
+                    Job Matches
+                    <p class="feature-desc">Roles that fit your skills & goals</p>
+                </div>
+                <div class="nav-link" onclick="showPage('learning'); toggleMobileMenu()">
+                    Learning
+                    <p class="feature-desc">Courses to boost your score</p>
+                </div>
+                <div class="nav-link active" onclick="showPage('credits'); toggleMobileMenu()">
+                    Credits & Boost
+                    <p class="feature-desc">Unlock jobs & stand out</p>
+                </div>
+                <div class="nav-link text-danger mt-6" onclick="showPage('signin'); toggleMobileMenu()">
+                    Sign Out
+                    <p class="feature-desc">End your current session</p>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-1 md:ml-64 p-4 md:p-6 pt-20 md:pt-6">
+        <!-- ============================================== -->
+        <!-- PAGE: DASHBOARD -->
+        <!-- ============================================== -->
+        <div id="dashboardPage" class="page active">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
+                <div>
+                    <h1 class="text-xl md:text-2xl font-semibold">Welcome back, <span class="text-primary">mwalish</span> 🚀</h1>
+                    <p class="text-gray-400 text-sm">Here’s your personalized career overview — updated daily with new insights and opportunities.</p>
+                </div>
+                <div class="flex items-center gap-4 w-full sm:w-auto">
+                    <div class="flex items-center gap-2 card-bg px-3 py-1.5 rounded-lg cursor-pointer hover:bg-white/10 transition-colors flex-1 sm:flex-none justify-center" onclick="showPage('credits')">
+                        <i class="bi bi-coin text-warning"></i>
+                        <span class="font-medium">4</span>
+                    </div>
+                    <button class="relative p-2 rounded-lg hover:bg-white/10 transition-colors">
+                        <i class="bi bi-bell text-lg"></i>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-danger rounded-full"></span>
+                    </button>
+                    <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center font-bold">M</div>
+                </div>
+            </div>
+
+            <!-- Stats Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div class="stat-card cursor-pointer hover:scale-[1.02] transition-transform" onclick="showToast('Your overall score based on skills, experience, profile, and activity — higher scores mean better visibility to employers!', 'info')">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-400 text-sm">Career Score</p>
+                            <h3 class="text-2xl md:text-3xl font-bold mt-1">78</h3>
+                            <p class="text-success text-xs mt-1 flex items-center gap-1"><i class="bi bi-arrow-up"></i> +8 this week</p>
+                            <p class="feature-desc">Combined measure of your readiness & profile strength</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary"><i class="bi bi-bar-chart"></i></div>
+                    </div>
+                </div>
+                <div class="stat-card cursor-pointer hover:scale-[1.02] transition-transform" onclick="showPage('profile')">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-400 text-sm">Profile Completeness</p>
+                            <h3 class="text-2xl md:text-3xl font-bold mt-1">85%</h3>
+                            <div class="progress-bar mt-2"><div class="progress-fill" style="width:85%"></div></div>
+                            <p class="feature-desc">Finish all sections to appear in more searches</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-secondary/20 flex items-center justify-center text-secondary"><i class="bi bi-people"></i></div>
+                    </div>
+                </div>
+                <div class="stat-card cursor-pointer hover:scale-[1.02] transition-transform" onclick="showPage('jobs')">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-400 text-sm">Job Matches</p>
+                            <h3 class="text-2xl md:text-3xl font-bold mt-1">24</h3>
+                            <p class="text-primary text-xs mt-1">6 new this week</p>
+                            <p class="feature-desc">Roles matched to your skills, location & preferences</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-success/20 flex items-center justify-center text-success"><i class="bi bi-briefcase"></i></div>
+                    </div>
+                </div>
+                <div class="stat-card cursor-pointer hover:scale-[1.02] transition-transform" onclick="showToast('Track all applications you’ve submitted — see which are shortlisted, under review, or need follow-up.', 'info')">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-400 text-sm">Applications</p>
+                            <h3 class="text-2xl md:text-3xl font-bold mt-1">7</h3>
+                            <p class="text-warning text-xs mt-1">2 under review</p>
+                            <p class="feature-desc">Jobs you’ve applied to directly through CareerOS</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-warning/20 flex items-center justify-center text-warning"><i class="bi bi-send"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+                <!-- Career Readiness -->
+                <div class="lg:col-span-2 card-bg p-5">
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-3">
+                        <h3 class="text-lg font-semibold">Career Readiness</h3>
+                        <span class="text-sm text-gray-400 flex items-center gap-1 cursor-pointer hover:text-primary transition-colors" onclick="showToast('Set or change your target role — we’ll measure exactly what you need to get hired for it!', 'info')">Target: Frontend Developer <i class="bi bi-pencil"></i></span>
+                    </div>
+                    <p class="section-desc">We measure how prepared you are for your chosen role across skills, experience, and education — and show exactly what to improve next.</p>
+                    <div class="flex flex-col md:flex-row items-center gap-6 mt-5">
+                        <div class="relative w-32 h-32 md:w-36 md:h-36 flex-shrink-0">
+                            <svg class="w-full h-full" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="8"></circle>
+                                <circle cx="50" cy="50" r="45" fill="none" stroke="url(#grad)" stroke-width="8" stroke-dasharray="283" stroke-dashoffset="62" stroke-linecap="round"></circle>
+                                <defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6366F1"></stop><stop offset="100%" stop-color="#8B5CF6"></stop></linearGradient></defs>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span class="text-2xl font-bold">78%</span>
+                                <span class="text-xs text-gray-400">Ready</span>
+                            </div>
+                        </div>
+                        <div class="flex-1 w-full space-y-4">
+                            <div>
+                                <div class="flex justify-between text-sm mb-1"><span>Core Skills</span><span class="text-success">90%</span></div>
+                                <div class="progress-bar"><div class="progress-fill" style="width:90%"></div></div>
+                                <p class="feature-desc">Your knowledge of HTML, CSS, JS, React & design</p>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1"><span>Experience</span><span class="text-warning">65%</span></div>
+                                <div class="progress-bar"><div class="progress-fill" style="width:65%"></div></div>
+                                <p class="feature-desc">Projects, internships & work history</p>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1"><span>Education & Certs</span><span class="text-primary">85%</span></div>
+                                <div class="progress-bar"><div class="progress-fill" style="width:85%"></div></div>
+                                <p class="feature-desc">Degrees, courses & verified certifications</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-5 border-t border-white/10">
+                        <h4 class="font-medium mb-2">Missing Skills to Master:</h4>
+                        <p class="feature-desc mb-3">These are the exact skills employers ask for most in your target role — learning them will boost your score by 10–20%.</p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="tag" onclick="showToast('TypeScript adds type safety and is required by 70% of frontend roles — start learning now!', 'info')">TypeScript</span>
+                            <span class="tag" onclick="showToast('Next.js is the most popular React framework for production — get ahead of other applicants.', 'info')">Next.js</span>
+                            <span class="tag" onclick="showToast('State management is key for complex apps — master Redux, Context API or Zustand.', 'info')">State Management</span>
+                        </div>
+                        <button class="btn-outline text-sm" onclick="showPage('learning')">View Recommended Courses</button>
+                    </div>
+                </div>
+
+                <!-- Career GPS -->
+                <div class="card-bg p-5">
+                    <h3 class="text-lg font-semibold mb-2">Career GPS</h3>
+                    <p class="section-desc">Step-by-step actions to get hired faster — do these in order to unlock your full potential.</p>
+                    <div class="space-y-3 mt-5">
+                        <div class="flex gap-3 p-3 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10 transition-colors" onclick="showPage('profile')">
+                            <div class="text-primary mt-1"><i class="bi bi-check-circle-fill"></i></div>
+                            <div>
+                                <p class="text-sm font-medium">Complete your profile</p>
+                                <p class="text-xs text-gray-400">+15% score boost & more job matches</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-3 p-3 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10 transition-colors" onclick="showPage('profile')">
+                            <div class="text-warning mt-1"><i class="bi bi-exclamation-circle-fill"></i></div>
+                            <div>
+                                <p class="text-sm font-medium">Add 2 more projects</p>
+                                <p class="text-xs text-gray-400">Show employers what you can build</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-3 p-3 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10 transition-colors" onclick="showPage('credits')">
+                            <div class="text-secondary mt-1"><i class="bi bi-lightning-fill"></i></div>
+                            <div>
+                                <p class="text-sm font-medium">Unlock top 3 matches</p>
+                                <p class="text-xs text-gray-400">Use 3 credits to see full details & apply</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-3 p-3 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10 transition-colors" onclick="showPage('credits')">
+                            <div class="text-success mt-1"><i class="bi bi-stars"></i></div>
+                            <div>
+                                <p class="text-sm font-medium">Boost your profile</p>
+                                <p class="text-xs text-gray-400">Appear first in employer searches</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Matches -->
+            <div class="card-bg p-5">
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-3">
+                    <div>
+                        <h3 class="text-lg font-semibold">Top Matches For You</h3>
+                        <p class="section-desc">Jobs selected just for you — ranked by how well they match your skills, goals, and preferences.</p>
+                    </div>
+                    <span class="text-primary text-sm cursor-pointer hover:underline" onclick="showPage('jobs')">View All Matches →</span>
+                </div>
+                <div class="space-y-4 mt-5">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 p-4 rounded-lg bg-white/5">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <h4 class="font-medium">Senior Frontend Engineer</h4>
+                                <span class="match-badge bg-success/20 text-success">92% Match</span>
+                            </div>
+                            <p class="text-sm text-gray-400">TechNova Solutions • Nairobi • Hybrid</p>
+                            <p class="feature-desc">Great pay, mentorship, and modern tech stack — perfect for your skill level.</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="btn-outline text-xs py-1.5 px-3" onclick="showToast('See role summary, requirements and benefits without unlocking.', 'info')">Preview</button>
+                            <button class="btn-primary text-xs py-1.5 px-3" onclick="showPage('credits')">Unlock (1 Credit)</button>
+                        </div>
+                    </div>
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 p-4 rounded-lg bg-white/5">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <h4 class="font-medium">React Developer</h4>
+                                <span class="match-badge bg-primary/20 text-primary">87% Match</span>
+                            </div>
+                            <p class="text-sm text-gray-400">CloudFlow • Remote • Full-time</p>
+                            <p class="feature-desc">Fully remote work, flexible hours, and fast-growing team.</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="btn-outline text-xs py-1.5 px-3" onclick="showToast('See role summary, requirements and benefits without unlocking.', 'info')">Preview</button>
+                            <button class="btn-primary text-xs py-1.5 px-3" onclick="showPage('credits')">Unlock (1 Credit)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- PAGE: CREDITS & BOOST -->
+        <!-- ============================================== -->
+        <div id="creditsPage" class="page">
+            <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-6">
+                <div>
+                    <h1 class="text-xl md:text-2xl font-semibold">Credits & Boost</h1>
+                    <p class="section-desc">Credits let you unlock full job details, apply directly, and boost your profile so employers see you first.</p>
+                </div>
+                <div class="flex items-center gap-2 card-bg px-3 py-1.5 rounded-lg">
+                    <i class="bi bi-coin text-warning"></i>
+                    <span class="font-medium">4 Credits Available</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <!-- Credit Packages -->
+                <div class="card-bg p-5">
+                    <h3 class="text-lg font-semibold mb-2">Buy Credits</h3>
+                    <p class="feature-desc mb-4">Use credits to unlock jobs, get priority access, and stand out from other applicants.</p>
+                    <div class="space-y-3">
+                        <div class="p-4 rounded-lg border border-primary/30 bg-primary/5 cursor-pointer hover:bg-primary/10 transition-colors">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium">5 Credits</p>
+                                    <p class="text-xs text-gray-400">Enough for 5 job unlocks</p>
+                                </div>
+                                <span class="font-bold text-lg">KSh 200</span>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-lg border border-white/10 cursor-pointer hover:bg-white/10 transition-colors">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium">15 Credits</p>
+                                    <p class="text-xs text-gray-400">Best value for active job hunting</p>
+                                </div>
+                                <span class="font-bold text-lg">KSh 500</span>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-lg border border-white/10 cursor-pointer hover:bg-white/10 transition-colors">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium">50 Credits</p>
+                                    <p class="text-xs text-gray-400">Unlimited access for months</p>
+                                </div>
+                                <span class="font-bold text-lg">KSh 1,200</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Boost -->
+                <div class="card-bg p-5">
+                    <h3 class="text-lg font-semibold mb-2">Profile Boost</h3>
+                    <p class="feature-desc mb-4">Get seen first — employers review boosted profiles 3x more often than standard ones.</p>
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-lg bg-white/5">
+                            <div class="flex justify-between items-center mb-2">
+                                <div>
+                                    <p class="font-medium">Weekly Boost</p>
+                                    <p class="text-xs text-gray-400">50% more visibility for 7 days</p>
+                                </div>
+                                <span class="text-warning font-medium">2 Credits</span>
+                            </div>
+                            <button class="btn-primary w-full text-sm py-2" onclick="showToast('✅ Profile boosted! Employers will see you first for 7 days.', 'success')">Activate Boost</button>
+                        </div>
+                        <div class="p-4 rounded-lg bg-white/5">
+                            <div class="flex justify-between items-center mb-2">
+                                <div>
+                                    <p class="font-medium">Priority Listing</p>
+                                    <p class="text-xs text-gray-400">Appear at the very top of searches</p>
+                                </div>
+                                <span class="text-warning font-medium">5 Credits</span>
+                            </div>
+                            <button class="btn-outline w-full text-sm py-2" onclick="showToast('🔓 Priority listing unlocked — your profile is now first in all results!', 'success')">Unlock Priority</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Credit History -->
+            <div class="card-bg p-5">
+                <h3 class="text-lg font-semibold mb-2">Recent Activity</h3>
+                <p class="feature-desc mb-4">Track exactly how you’ve used your credits and when you earned more.</p>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center p-3 rounded-lg bg-white/5">
+                        <div>
+                            <p class="text-sm">Unlocked Job: Senior Frontend Engineer</p>
+                            <p class="text-xs text-gray-400">Today, 10:24 AM</p>
+                        </div>
+                        <span class="text-danger">-1 Credit</span>
+                    </div>
+                    <div class="flex justify-between items-center p-3 rounded-lg bg-white/5">
+                        <div>
+                            <p class="text-sm">New User Welcome Bonus</p>
+                            <p class="text-xs text-gray-400">Yesterday, 09:15 AM</p>
+                        </div>
+                        <span class="text-success">+5 Credits</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- OTHER PAGES WITH DESCRIPTIONS -->
+        <!-- ============================================== -->
+        <div id="profilePage" class="page">
+            <div class="card-bg p-6">
+                <h2 class="text-xl font-semibold mb-2">My Profile</h2>
+                <p class="section-desc">Add your skills, work history, education, projects, and contact details — the more complete your profile, the better jobs we match you with.</p>
+                <div class="mt-6 text-center text-gray-400">Profile editing form coming soon — all changes update your Career Score automatically!</div>
+            </div>
+        </div>
+        <div id="readinessPage" class="page">
+            <div class="card-bg p-6">
+                <h2 class="text-xl font-semibold mb-2">Career Readiness</h2>
+                <p class="section-desc">Detailed breakdown of every requirement for your target role — see exactly what employers expect and how you measure up.</p>
+                <div class="mt-6 text-center text-gray-400">Full readiness analysis coming soon!</div>
+            </div>
+        </div>
+        <div id="jobsPage" class="page">
+            <div class="card-bg p-6">
+                <h2 class="text-xl font-semibold mb-2">Job Matches</h2>
+                <p class="section-desc">Browse all roles matched to you — filter by location, salary, role type, or company, and sort by match percentage.</p>
+                <div class="mt-6 text-center text-gray-400">Full job list with filters coming soon!</div>
+            </div>
+        </div>
+        <div id="learningPage" class="page">
+            <div class="card-bg p-6">
+                <h2 class="text-xl font-semibold mb-2">Learning Paths</h2>
+                <p class="section-desc">Courses, tutorials, and projects hand-picked to fill your skill gaps — complete them to boost your score and get certified.</p>
+                <div class="mt-6 text-center text-gray-400">Full course library coming soon!</div>
+            </div>
+        </div>
+        <div id="signinPage" class="page">
+            <div class="card-bg p-6">
+                <h2 class="text-xl font-semibold mb-2">Sign In / Sign Up</h2>
+                <p class="section-desc">Create a free account to save your progress, access all features, and apply directly to jobs. You can still explore everything without logging in!</p>
+                <div class="mt-6 text-center text-gray-400">Full authentication pages coming soon — navigate back anytime using the sidebar!</div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ==================== SCRIPTS ==================== -->
+<script>
+    // Free Navigation — no login required!
+    function showPage(pageName) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(`${pageName}Page`).classList.add('active');
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        document.querySelector(`.nav-link[onclick*="${pageName}"]`)?.classList.add('active');
+    }
+
+    function toggleMobileMenu() {
+        document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+
+    function showToast(msg, type='info') {
+        const t = document.createElement('div');
+        const colors = { info: 'border-primary', success: 'border-success', warning: 'border-warning', danger: 'border-danger' };
+        t.className = `fixed bottom-6 right-6 card-bg px-5 py-3 rounded-lg z-50 animate-slide-in border ${colors[type]}`;
+        t.textContent = msg;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 4000);
+    }
+</script>
+</body>
+</html>
